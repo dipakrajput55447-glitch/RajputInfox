@@ -33,7 +33,6 @@ button:disabled{opacity:0.5;cursor:not-allowed}
         <h1>RAJPUT <span>INFO</span></h1>
         <p style="font-size:11px;color:#8a9a8e;margin-top:5px;">SECURE ACCESS TERMINAL</p>
     </div>
-    
     <div class="input-group">
         <i class="fa-solid fa-user"></i>
         <input type="text" id="user" placeholder="Username">
@@ -42,11 +41,9 @@ button:disabled{opacity:0.5;cursor:not-allowed}
         <i class="fa-solid fa-lock"></i>
         <input type="password" id="pass" placeholder="Password">
     </div>
-    
     <button id="loginBtn" onclick="login()">INITIALIZE CONNECTION</button>
     <div id="errorMsg" class="error"></div>
 </div>
-
 <script>
 const API_BASE = 'https://broken-union-3b29.dipakrajput55447.workers.dev';
 const canvas = document.getElementById('matrix');
@@ -54,49 +51,29 @@ const ctx = canvas.getContext('2d');
 canvas.width = window.innerWidth; canvas.height = window.innerHeight;
 let chars = '01'.split(''), drops = Array(Math.floor(canvas.width/10)).fill(1);
 setInterval(()=>{ctx.fillStyle='rgba(3,6,3,0.05)';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#00ff59';ctx.font='14px monospace';for(let i=0;i<drops.length;i++){ctx.fillText(chars[Math.floor(Math.random()*chars.length)],i*10,drops[i]*10);if(drops[i]*10>canvas.height&&Math.random()>0.975)drops[i]=0;drops[i]++;}},50);
-
 async function login() {
     const user = document.getElementById('user').value.trim();
     const pass = document.getElementById('pass').value.trim();
     const btn = document.getElementById('loginBtn');
     const err = document.getElementById('errorMsg');
-
     if(!user || !pass) { showError("Credentials required."); return; }
-
     btn.disabled = true; btn.textContent = "AUTHENTICATING..."; err.style.display = 'none';
-
     let deviceId = localStorage.getItem('rj_device');
-    if(!deviceId) {
-        deviceId = 'dev_' + Math.random().toString(36).substr(2, 9);
-        localStorage.setItem('rj_device', deviceId);
-    }
-
+    if(!deviceId) { deviceId = 'dev_' + Math.random().toString(36).substr(2, 9); localStorage.setItem('rj_device', deviceId); }
     try {
         const res = await fetch(API_BASE + '/api/login', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
+            method: 'POST', headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({ username: user, password: pass, deviceId })
         });
         const data = await res.json();
-
         if(data.ok && data.token) {
             localStorage.setItem('rj_token', data.token);
             window.location.href = 'index.html';
-        } else {
-            showError(data.error || "Invalid credentials");
-        }
-    } catch (e) {
-        showError("Network error. Server unreachable.");
-    } finally {
-        btn.disabled = false; btn.textContent = "INITIALIZE CONNECTION";
-    }
+        } else { showError(data.error || "Invalid credentials"); }
+    } catch (e) { showError("Network error. Server unreachable."); } 
+    finally { btn.disabled = false; btn.textContent = "INITIALIZE CONNECTION"; }
 }
-
-function showError(msg) {
-    const err = document.getElementById('errorMsg');
-    err.textContent = msg;
-    err.style.display = 'block';
-}
+function showError(msg) { const err = document.getElementById('errorMsg'); err.textContent = msg; err.style.display = 'block'; }
 </script>
 </body>
 </html>

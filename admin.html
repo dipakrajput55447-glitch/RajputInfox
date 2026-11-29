@@ -17,11 +17,12 @@ pre{background:#07120a;padding:10px;border-radius:6px;overflow-x:auto;border:1px
 <button onclick="create()">GENERATE USER</button>
 <pre id="out">Output will appear here...</pre>
 <script>
+const API_BASE = 'https://broken-union-3b29.dipakrajput55447.workers.dev';
 function create() { 
   document.getElementById('out').textContent = "Processing...";
-  fetch('/api/admin/create-user', { 
+  fetch(API_BASE + '/api/admin/create-user', { 
     method: 'POST', 
-    headers: {'Content-Type':'application/json', 'X-Admin-Key': document.getElementById('key').value}, 
+    headers: { 'Content-Type':'application/json', 'X-Admin-Key': document.getElementById('key').value }, 
     body: JSON.stringify({
       username: document.getElementById('u').value, 
       password: document.getElementById('p').value, 
@@ -31,14 +32,9 @@ function create() {
   })
   .then(r => r.json())
   .then(res => {
-    if(res.error) {
-      document.getElementById('out').textContent = "ERROR: " + res.error;
-    } else {
-      document.getElementById('out').textContent = "SUCCESS!\n\nID: " + res.username + "\nPASS: " + res.password + "\nNormal Credits: " + res.nCredits + "\nPremium Credits: " + res.pCredits;
-    }
+    if(res.error) { document.getElementById('out').textContent = "ERROR: " + res.error; } 
+    else { document.getElementById('out').textContent = "SUCCESS!\n\nID: " + res.username + "\nPASS: " + res.password + "\nNormal: " + res.nCredits + "\nPremium: " + res.pCredits; }
   })
-  .catch(err => {
-    document.getElementById('out').textContent = "Network Error: " + err.message;
-  });
+  .catch(err => { document.getElementById('out').textContent = "Network Error: " + err.message; });
 }
 </script></body></html>
